@@ -10,6 +10,6 @@ function connectionString(env: Env) {
   return url
 }
 
-const app = createApp((env) => openPostgres(connectionString(env), { max: 2 }))
+const app = createApp((env) => openPostgres(connectionString(env)))
 
 export default app

@@ -14,7 +14,7 @@ export async function openLocal({ migrateNow = true } = {}) {
   const url = process.env.DATABASE_URL
   if (url) {
     // One shared pool for the whole process, so no per-request close().
-    const db = { ...openPostgres(url, { max: 5 }), close: undefined }
+    const db = { ...openPostgres(url), close: undefined }
     const exec = (sql: string) => execPostgres(url, sql)
     const applied = migrateNow ? await migrate(db, exec, MIGRATIONS) : []
     return { db, exec, applied, where: `Postgres at ${new URL(url).hostname}` }

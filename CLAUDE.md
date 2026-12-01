@@ -38,3 +38,17 @@ npm run deploy       # wrangler deploy (needs wrangler login + secrets)
 - Never log request bodies, cookies, tokens or vault secrets.
 - New tables get RLS on + no grants for `anon`/`authenticated` (see `sura-feature` skill).
 - Secrets only in `.env` (ignored) and `wrangler secret`. `.env.example` stays blank.
+
+## Things that bite
+
+- **Supabase pooler stalls:** a query without parameters that waits behind another query on the
+  same connection never returns (transaction pooler, port 6543). `src/db/postgres.ts` runs one
+  query at a time per Db for this reason. Don't remove that queue or raise concurrency without
+  re-testing against the real pooler.
+- `createApp` closes the Db after every request (Workers needs that). A script that reuses one
+  `openPostgres()` Db across requests must pass `() => openPostgres(url)` (fresh per request) or
+  strip `close`, like `src/db/local.ts` does.
+- `npm run db:migrate` and `npm run account` hit the LIVE database when `DATABASE_URL` is set.
+  `npm run demo` refuses to.
+- Checking the live DB with throwaway data: use emails/names starting `live-check-` and delete
+  them after (users, inquiries, conversations, projects, audit_log rows, rate_limits).
