@@ -1,0 +1,9 @@
+{
+  "slug": "version-1-0-1",
+  "kind": "update",
+  "version": "1.0.1",
+  "title": "Small fixes after launch",
+  "summary": "Two fixes we caught right after putting version 1.0 live.",
+  "pinned": false,
+  "body": "We tested the new site again after it went live and fixed two things:\n\n- Opening a chat could fail to load its name and the people in it. It works now.\n- On the project form, clicking Next on the budget step could send the form too early and show \"Name is required\" before you had a chance to type it. Now nothing is sent until you press the final button.\n\nAlso tightened a few things behind the scenes: clients no longer see team members' email addresses, and reviews can be written once a site is live.\n\nThanks for your patience while we settle in."
+}

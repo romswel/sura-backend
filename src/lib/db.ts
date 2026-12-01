@@ -3,7 +3,7 @@
 //
 // Write SQL with `?` (in order) or `?1`, `?2`… (numbered, can repeat). They become $1, $2… for
 // Postgres. Don't mix the two styles in one query. Cast a value when Postgres can't guess its type
-// (`?1::text IS NULL`). Lists go in as JSON: `id IN (SELECT jsonb_array_elements_text(?::jsonb))`.
+// (`?1::text IS NULL`). Lists: `id IN ${IN_LIST}` with JSON.stringify(list) (see IN_LIST below).
 
 export type Row = Record<string, unknown>
 
@@ -88,9 +88,14 @@ export const run = (db: Db, sql: string, ...values: unknown[]) => stmt(db, sql, 
 
 export const now = () => Date.now()
 
-/** SQL for "is in this JS list": pass JSON.stringify(list) as the value. */
-export const IN_LIST = '(SELECT jsonb_array_elements_text(?::jsonb))'
-export const IN_IDS = '(SELECT jsonb_array_elements_text(?::jsonb)::bigint)'
+/**
+ * SQL for "is in this JS list": pass JSON.stringify(list) as the value.
+ * The value is sent as text and turned into JSON inside SQL. Never cast a parameter straight to
+ * jsonb: postgres.js then JSON-encodes the already-encoded string and Postgres sees a scalar
+ * ("cannot extract elements from a scalar", live bug 2026-12-01).
+ */
+export const IN_LIST = '(SELECT jsonb_array_elements_text(CAST(? AS text)::jsonb))'
+export const IN_IDS = '(SELECT jsonb_array_elements_text(CAST(? AS text)::jsonb)::bigint)'
 
 const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
 

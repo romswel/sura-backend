@@ -46,6 +46,12 @@ npm run post-update -- updates/<file>.json [--yes]   # publish an Updates post (
   same connection never returns (transaction pooler, port 6543). `src/db/postgres.ts` runs one
   query at a time per Db for this reason. Don't remove that queue or raise concurrency without
   re-testing against the real pooler.
+- **Lists as parameters:** always `IN ${IN_LIST}` / `IN ${IN_IDS}` (they cast the value to text
+  first). A parameter cast straight to `::jsonb` gets JSON-encoded twice by postgres.js and
+  fails only on the real database ("cannot extract elements from a scalar").
+- `test/driver.test.ts` runs the API through postgres.js against PGlite over a socket, like
+  production. The other tests call PGlite directly and can't see driver bugs. When a route uses
+  a new kind of SQL or parameter, add a call to the driver test.
 - `createApp` closes the Db after every request (Workers needs that). A script that reuses one
   `openPostgres()` Db across requests must pass `() => openPostgres(url)` (fresh per request) or
   strip `close`, like `src/db/local.ts` does.
