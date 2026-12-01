@@ -279,7 +279,8 @@ projects.get('/:id', async (c) => {
     viewer: { staff, canManage: staff },
     members: members.map((m) => ({
       ...shape.person(m),
-      email: m.email,
+      // Clients see who's on the project, not the team's email addresses.
+      email: staff || m.id === user.id ? m.email : null,
       projectRole: m.project_role,
     })),
     scope: scope.map((s) => ({

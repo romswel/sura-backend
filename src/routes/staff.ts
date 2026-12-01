@@ -164,13 +164,16 @@ me.post('/reviews', async (c) => {
   const db = c.get('db')
   const body = await readBody(c)
   const projectId = String(body.projectId ?? '')
-  const member = await one(
+  const member = await one<{ status: string }>(
     db,
-    "SELECT 1 FROM project_members WHERE project_id = ? AND user_id = ? AND role = 'client'",
+    `SELECT p.status FROM project_members pm JOIN projects p ON p.id = pm.project_id
+     WHERE pm.project_id = ? AND pm.user_id = ? AND pm.role = 'client'`,
     projectId,
     user.id,
   )
   if (!member) throw notFound('Project')
+  if (member.status !== 'launched')
+    throw forbidden('You can leave a review once your site is live.')
   const rating = int(body.rating, 'rating', 'Rating', 1, 5)
   const text = req(body.body, 'body', 'Review', { max: 1500, min: 10, multiline: true })
   const t = now()

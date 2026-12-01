@@ -105,6 +105,9 @@ test('clients never get team-only data from a project', async () => {
   )
   assert.equal(view.vault.length, 0)
   assert.equal(view.quotes.length, 0, 'drafts are hidden')
+  const team = view.members.filter((m: any) => m.projectRole !== 'client')
+  assert.ok(team.length && team.every((m: any) => m.email === null), 'no team emails for clients')
+  assert.ok(view.members.find((m: any) => m.id === client.id).email, 'own email is fine')
   const full = (await admin.get(`/api/projects/${id}`)).body
   assert.equal(full.tasks.length, 1)
   assert.equal((await client.get(`/api/chats/${full.project.teamChannelId}/messages`)).status, 404)

@@ -28,6 +28,7 @@ npm run check        # Node + Workers type checks, 30 API tests
 npm run demo         # practice accounts + sample project (local DB only)
 npm run db:migrate   # apply migrations to DATABASE_URL (LIVE when it points at Supabase)
 npm run deploy       # wrangler deploy (needs wrangler login + secrets)
+npm run post-update -- updates/<file>.json [--yes]   # publish an Updates post (live DB with --yes)
 ```
 
 ## Rules for this repo

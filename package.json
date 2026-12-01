@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/node/server.ts",
     "start": "node --env-file-if-exists=.env src/node/server.ts",
+    "build": "tsc -p tsconfig.worker.json --noEmit",
     "dev:worker": "wrangler dev",
     "deploy": "wrangler deploy",
     "demo": "node --env-file-if-exists=.env scripts/demo.ts",
@@ -18,7 +19,8 @@
     "check": "npm run typecheck && npm test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.ts"
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.ts",
+    "post-update": "node --env-file-if-exists=.env scripts/post-update.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261116.1",

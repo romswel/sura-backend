@@ -165,7 +165,17 @@ test('inquiry to launched project, start to finish', async () => {
   )
   await admin.patch(`/api/projects/${pid}/quotes/${q.id}`, { status: 'paid' })
 
-  // 8. Launch, then the client reviews; it's public only after approval.
+  // 8. No reviews before launch. Launch, then the client reviews; it's public only after approval.
+  assert.equal(
+    (
+      await client.post('/api/me/reviews', {
+        projectId: pid,
+        rating: 5,
+        body: 'Too early to say anything.',
+      })
+    ).status,
+    403,
+  )
   await employee.patch(`/api/projects/${pid}`, {
     status: 'launched',
     progress: 100,
