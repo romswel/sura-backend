@@ -10,3 +10,4 @@ dist/
 .wrangler/
 .dev.vars
 .dev.vars.*
+.data/

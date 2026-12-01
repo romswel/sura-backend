@@ -3,7 +3,17 @@
   "name": "sura-backend",
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-16",
+  // postgres.js talks to Supabase over TCP sockets, which needs Node compatibility.
   "compatibility_flags": ["nodejs_compat"],
-  "dev": { "ip": "127.0.0.1", "port": 8787 },
-  "send_metrics": false,
+  "observability": { "enabled": true },
+  // The website addresses allowed to call this API. Add the custom domain here when there is one.
+  "vars": { "APP_ORIGINS": "https://sura-frontend-3wf.pages.dev" },
+  // Secrets, set once with `npx wrangler secret put NAME` (never written in this file):
+  //   DATABASE_URL  Supabase Transaction pooler connection string
+  //   VAULT_KEY     same value as in your local .env
+  //   SETUP_TOKEN   only until the superadmin exists, then delete it
+  // Optional, for faster database connections: create a Hyperdrive config for DATABASE_URL and add
+  //   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<hyperdrive id>" }]
+  "dev": { "ip": "127.0.0.1", "port": 8788 },
+  "send_metrics": false
 }

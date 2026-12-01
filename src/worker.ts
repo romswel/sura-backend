@@ -1,8 +1,15 @@
-import { httpServerHandler } from 'cloudflare:node'
-import { createHttpServer } from './http-server.ts'
+// Cloudflare Workers entry. Each request opens a short Postgres connection to Supabase
+// (through Hyperdrive when that binding exists) and closes it after the response.
+import { createApp } from './app.ts'
+import { openPostgres } from './db/postgres.ts'
+import type { Env } from './types.ts'
 
-// Workers owns the listener lifecycle; Node's HOST/PORT and signal handlers stay in server.ts.
-const routingPort = 8080
-const server = createHttpServer()
-server.listen(routingPort)
-export default httpServerHandler({ port: routingPort })
+function connectionString(env: Env) {
+  const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL
+  if (!url) throw new Error('DATABASE_URL is not set on the Worker.')
+  return url
+}
+
+const app = createApp((env) => openPostgres(connectionString(env), { max: 2 }))
+
+export default app
